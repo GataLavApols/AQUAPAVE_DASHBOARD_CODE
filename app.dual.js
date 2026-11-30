@@ -194,7 +194,9 @@ function updateOfflineState() {
   const stale = Date.now() - state.lastUpdate > OFFLINE_THRESHOLD_MS;
   const wasOffline = state.offline;
   state.offline = stale;
-  if (state.offline !== wasOffline) {
+  if (state.offline) {
+    clearAllValues();
+  } else if (state.offline !== wasOffline) {
     renderAll();
   }
   refreshFirebaseStatus();
@@ -315,6 +317,7 @@ function clearAllValues() {
 }
 
 function renderQuality() {
+  if (state.offline) return;
   const s = state.devices.quality.history;
   if (!s.length) return;
   const latest = s[s.length - 1];
@@ -352,6 +355,7 @@ function renderQuality() {
 }
 
 function renderWater() {
+  if (state.offline) return;
   const s = state.devices.water.history;
   if (!s.length) return;
   const latest = s[s.length - 1];
@@ -401,6 +405,7 @@ function initCharts() {
 }
 
 function renderHistoryChart() {
+  if (state.offline) return;
   const c = state.charts.history;
   if (!c) return;
   const cutoff = Date.now() - Number(elements.timeRange.value || 300) * 1000;
