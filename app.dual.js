@@ -13,7 +13,7 @@ const WATER_PATH = 'aquapave/upper_tank';
 const QUALITY_PATH = 'aquapave/filter';
 
 const MAX_POINTS = 1500;
-const OFFLINE_THRESHOLD_MS = 120000;
+const OFFLINE_THRESHOLD_MS = 30000;
 const TURBIDITY_CLEAR_NTU_MAX = 40;
 const TURBIDITY_DIRTY_NTU_MIN = 120;
 const FILTER_EFFICIENCY_WEIGHTS = [-0.71863848, -0.56566994, 0.73802914, -1.28926102];
@@ -160,7 +160,7 @@ function markUpdated(serverTs) {
 
 function refreshFirebaseStatus() {
   if (state.offline) {
-    setFirebaseStatus('Offline — no data for 2+ minutes', 'error');
+    setFirebaseStatus('Offline — no data for 30+ seconds', 'error');
   } else if (!state.connected) {
     setFirebaseStatus('Disconnected — retrying…', 'error');
   } else if (!state.devices.water.received && !state.devices.quality.received) {
