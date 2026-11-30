@@ -27,7 +27,7 @@ const state = {
     water: { history: [], received: false },
     quality: { history: [], received: false },
   },
-  charts: { history: null, waterLevel: null },
+  charts: { history: null },
 };
 
 const elements = {
@@ -36,7 +36,6 @@ const elements = {
   pauseBtn: document.getElementById('pause-btn'),
   timeRange: document.getElementById('time-range'),
   historyCanvas: document.getElementById('history-chart'),
-  waterLevelCanvas: document.getElementById('waterlevel-chart'),
   recentList: document.getElementById('recent-readings'),
   turbValue: document.getElementById('turb-value'),
   turbTrend: document.getElementById('turb-trend'),
@@ -236,7 +235,6 @@ function renderAll() {
   renderQuality();
   renderWater();
   renderHistoryChart();
-  renderGauge();
   renderRecent();
 }
 
@@ -324,11 +322,6 @@ function initCharts() {
     data: { labels: [], datasets: [{ label: 'Turbidity (NTU)', data: [], borderColor: '#2563eb', tension: 0.35 }, { label: 'pH', data: [], borderColor: '#22c55e', tension: 0.35 }, { label: 'TDS (mg/L)', data: [], borderColor: '#a855f7', tension: 0.35, yAxisID: 'y2' }] },
     options: { maintainAspectRatio: false, scales: { y2: { position: 'right', grid: { drawOnChartArea: false } } } },
   });
-  state.charts.waterLevel = new Chart(elements.waterLevelCanvas.getContext('2d'), {
-    type: 'doughnut',
-    data: { labels: ['Empty', 'Water'], datasets: [{ data: [50, 50], backgroundColor: ['rgba(209,213,219,.9)', '#2563eb'], borderWidth: 0 }] },
-    options: { cutout: '75%', rotation: -90, circumference: 180, plugins: { legend: { display: false }, tooltip: { enabled: false } } },
-  });
 }
 
 function renderHistoryChart() {
@@ -341,15 +334,6 @@ function renderHistoryChart() {
   c.data.datasets[0].data = s.map((x) => x.turbidity);
   c.data.datasets[1].data = s.map((x) => x.ph);
   c.data.datasets[2].data = s.map((x) => x.tds);
-  c.update('none');
-}
-
-function renderGauge() {
-  const c = state.charts.waterLevel;
-  const s = state.devices.water.history;
-  if (!c || !s.length) return;
-  const pct = Math.max(0, Math.min(1, s[s.length - 1].waterLevel)) * 100;
-  c.data.datasets[0].data = [100 - pct, pct];
   c.update('none');
 }
 
