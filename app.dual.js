@@ -266,46 +266,46 @@ function renderAll() {
 }
 
 function clearAllValues() {
-  elements.turbValue.textContent = '-- NTU';
-  elements.turbTrend.textContent = '--';
-  elements.turbClarity.textContent = '--';
-  elements.turbClarity.className = 'status-pill status-pill--unknown';
+  if (elements.turbValue) elements.turbValue.textContent = '-- NTU';
+  if (elements.turbTrend) elements.turbTrend.textContent = '--';
+  if (elements.turbClarity) elements.turbClarity.textContent = '--';
+  if (elements.turbClarity) elements.turbClarity.className = 'status-pill status-pill--unknown';
 
-  elements.phValue.textContent = '--';
-  elements.phTrend.textContent = '--';
+  if (elements.phValue) elements.phValue.textContent = '--';
+  if (elements.phTrend) elements.phTrend.textContent = '--';
 
-  elements.tdsValue.textContent = '-- mg/L';
-  elements.tdsTrend.textContent = '--';
+  if (elements.tdsValue) elements.tdsValue.textContent = '-- mg/L';
+  if (elements.tdsTrend) elements.tdsTrend.textContent = '--';
 
-  elements.wlGaugeValue.textContent = '-- %';
-  elements.wlCurrent.textContent = '-- % (-- cm)';
-  elements.wlTrend.textContent = '--';
-  elements.distCurrent.textContent = '-- cm';
-  elements.distTrend.textContent = '--';
-  elements.wlTankHeight.textContent = '--';
-  elements.wlCurrentCm.textContent = '--';
-  elements.wlRate.textContent = '--';
-  elements.wlFlow.textContent = '-- L/min';
-  elements.wlFlowTrend.textContent = '--';
-  elements.wlValve.textContent = '--';
-  elements.wlValve.className = 'status-pill status-pill--unknown';
-  elements.wlPredicted.textContent = '-- cm';
-  elements.wlPredictionState.textContent = '--';
-  elements.wlPredictionState.className = 'status-pill status-pill--unknown';
+  if (elements.wlGaugeValue) elements.wlGaugeValue.textContent = '-- %';
+  if (elements.wlCurrent) elements.wlCurrent.textContent = '-- % (-- cm)';
+  if (elements.wlTrend) elements.wlTrend.textContent = '--';
+  if (elements.distCurrent) elements.distCurrent.textContent = '-- cm';
+  if (elements.distTrend) elements.distTrend.textContent = '--';
+  if (elements.wlTankHeight) elements.wlTankHeight.textContent = '--';
+  if (elements.wlCurrentCm) elements.wlCurrentCm.textContent = '--';
+  if (elements.wlRate) elements.wlRate.textContent = '--';
+  if (elements.wlFlow) elements.wlFlow.textContent = '-- L/min';
+  if (elements.wlFlowTrend) elements.wlFlowTrend.textContent = '--';
+  if (elements.wlValve) elements.wlValve.textContent = '--';
+  if (elements.wlValve) elements.wlValve.className = 'status-pill status-pill--unknown';
+  if (elements.wlPredicted) elements.wlPredicted.textContent = '-- cm';
+  if (elements.wlPredictionState) elements.wlPredictionState.textContent = '--';
+  if (elements.wlPredictionState) elements.wlPredictionState.className = 'status-pill status-pill--unknown';
 
-  elements.fTurbValue.textContent = '-- NTU';
-  elements.fTurbTrend.textContent = '--';
-  elements.fTurbClarity.textContent = '--';
-  elements.fTurbClarity.className = 'status-pill status-pill--unknown';
-  elements.fPhValue.textContent = '--';
-  elements.fPhTrend.textContent = '--';
-  elements.fTdsValue.textContent = '-- mg/L';
-  elements.fTdsTrend.textContent = '--';
-  elements.fQualityPredicted.textContent = '--';
-  elements.fWlValue.textContent = '-- cm';
-  elements.fWlTrend.textContent = '--';
+  if (elements.fTurbValue) elements.fTurbValue.textContent = '-- NTU';
+  if (elements.fTurbTrend) elements.fTurbTrend.textContent = '--';
+  if (elements.fTurbClarity) elements.fTurbClarity.textContent = '--';
+  if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
+  if (elements.fPhValue) elements.fPhValue.textContent = '--';
+  if (elements.fPhTrend) elements.fPhTrend.textContent = '--';
+  if (elements.fTdsValue) elements.fTdsValue.textContent = '-- mg/L';
+  if (elements.fTdsTrend) elements.fTdsTrend.textContent = '--';
+  if (elements.fQualityPredicted) elements.fQualityPredicted.textContent = '--';
+  if (elements.fWlValue) elements.fWlValue.textContent = '-- cm';
+  if (elements.fWlTrend) elements.fWlTrend.textContent = '--';
 
-  elements.recentList.textContent = '';
+  if (elements.recentList) elements.recentList.textContent = '';
 
   if (state.charts.history) {
     state.charts.history.data.labels = [];
