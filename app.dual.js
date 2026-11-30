@@ -13,6 +13,7 @@ const WATER_PATH = 'aquapave/upper_tank';
 const QUALITY_PATH = 'aquapave/filter';
 
 const MAX_POINTS = 1500;
+const OFFLINE_THRESHOLD_MS = 120000;
 const TURBIDITY_CLEAR_NTU_MAX = 40;
 const TURBIDITY_DIRTY_NTU_MIN = 120;
 const FILTER_EFFICIENCY_WEIGHTS = [-0.71863848, -0.56566994, 0.73802914, -1.28926102];
@@ -28,6 +29,7 @@ const state = {
     quality: { history: [], received: false },
   },
   charts: { history: null },
+  offline: false,
 };
 
 const elements = {
@@ -78,6 +80,7 @@ function init() {
   initCharts();
   renderAll();
   connectFirebase();
+  startOfflineWatchdog();
 }
 
 function bindTabs() {
@@ -150,12 +153,15 @@ function connectFirebase() {
 
 function markUpdated() {
   state.lastUpdate = Date.now();
+  state.offline = false;
   refreshFirebaseStatus();
   renderAll();
 }
 
 function refreshFirebaseStatus() {
-  if (!state.connected) {
+  if (state.offline) {
+    setFirebaseStatus('Offline — no data for 2+ minutes', 'error');
+  } else if (!state.connected) {
     setFirebaseStatus('Disconnected — retrying…', 'error');
   } else if (!state.devices.water.received && !state.devices.quality.received) {
     setFirebaseStatus('Connected — waiting for data', 'ok');
@@ -177,6 +183,21 @@ function setFirebaseStatus(text, tone = 'normal') {
   el.classList.remove('topbar__status--ok', 'topbar__status--error');
   if (tone === 'ok') el.classList.add('topbar__status--ok');
   if (tone === 'error') el.classList.add('topbar__status--error');
+}
+
+function startOfflineWatchdog() {
+  setInterval(updateOfflineState, 5000);
+}
+
+function updateOfflineState() {
+  if (!state.lastUpdate) return; // No data ever received yet
+  const stale = Date.now() - state.lastUpdate > OFFLINE_THRESHOLD_MS;
+  const wasOffline = state.offline;
+  state.offline = stale;
+  if (state.offline !== wasOffline) {
+    renderAll();
+  }
+  refreshFirebaseStatus();
 }
 
 /* ── Ingestion ── */
@@ -232,10 +253,65 @@ function ingestWaterSample(raw) {
 /* ── Rendering ── */
 
 function renderAll() {
+  if (state.offline) {
+    clearAllValues();
+    return;
+  }
   renderQuality();
   renderWater();
   renderHistoryChart();
   renderRecent();
+}
+
+function clearAllValues() {
+  elements.turbValue.textContent = '-- NTU';
+  elements.turbTrend.textContent = '--';
+  elements.turbClarity.textContent = '--';
+  elements.turbClarity.className = 'status-pill status-pill--unknown';
+
+  elements.phValue.textContent = '--';
+  elements.phTrend.textContent = '--';
+
+  elements.tdsValue.textContent = '-- mg/L';
+  elements.tdsTrend.textContent = '--';
+
+  elements.wlGaugeValue.textContent = '-- %';
+  elements.wlCurrent.textContent = '-- % (-- cm)';
+  elements.wlTrend.textContent = '--';
+  elements.distCurrent.textContent = '-- cm';
+  elements.distTrend.textContent = '--';
+  elements.wlTankHeight.textContent = '--';
+  elements.wlCurrentCm.textContent = '--';
+  elements.wlRate.textContent = '--';
+  elements.wlFlow.textContent = '-- L/min';
+  elements.wlFlowTrend.textContent = '--';
+  elements.wlValve.textContent = '--';
+  elements.wlValve.className = 'status-pill status-pill--unknown';
+  elements.wlPredicted.textContent = '-- cm';
+  elements.wlPredictionState.textContent = '--';
+  elements.wlPredictionState.className = 'status-pill status-pill--unknown';
+
+  elements.fTurbValue.textContent = '-- NTU';
+  elements.fTurbTrend.textContent = '--';
+  elements.fTurbClarity.textContent = '--';
+  elements.fTurbClarity.className = 'status-pill status-pill--unknown';
+  elements.fPhValue.textContent = '--';
+  elements.fPhTrend.textContent = '--';
+  elements.fTdsValue.textContent = '-- mg/L';
+  elements.fTdsTrend.textContent = '--';
+  elements.fQualityPredicted.textContent = '--';
+  elements.fWlValue.textContent = '-- cm';
+  elements.fWlTrend.textContent = '--';
+
+  elements.recentList.textContent = '';
+
+  if (state.charts.history) {
+    state.charts.history.data.labels = [];
+    state.charts.history.data.datasets.forEach((d) => {
+      d.data = [];
+    });
+    state.charts.history.update('none');
+  }
 }
 
 function renderQuality() {
