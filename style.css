@@ -383,9 +383,9 @@ button:disabled {
   align-items: stretch;
 }
 
-/* ── Overview: 2x2 metrics + filter prediction on the right ── */
+/* ── Filter Quality: 2x2 metrics + filter prediction on the right ── */
 
-.grid--overview {
+.grid--filter {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-template-rows: auto auto;

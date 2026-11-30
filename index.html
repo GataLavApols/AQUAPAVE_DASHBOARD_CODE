@@ -54,9 +54,9 @@
 
         <!-- Overview view -->
         <section id="view-overview" class="view view--active">
-          <div class="grid grid--overview">
-            <!-- 2x2 Metrics -->
-            <div class="card card--kpi metric-card">
+          <div class="grid">
+            <!-- KPI cards -->
+            <div class="card card--kpi">
               <div class="card__label">Turbidity</div>
               <div class="card__value-row">
                 <span id="turb-value" class="card__value">-- NTU</span>
@@ -65,7 +65,7 @@
               </div>
             </div>
 
-            <div class="card card--kpi metric-card">
+            <div class="card card--kpi">
               <div class="card__label">pH</div>
               <div class="card__value-row">
                 <span id="ph-value" class="card__value">--</span>
@@ -73,7 +73,7 @@
               </div>
             </div>
 
-            <div class="card card--kpi metric-card">
+            <div class="card card--kpi">
               <div class="card__label">TDS</div>
               <div class="card__value-row">
                 <span id="tds-value" class="card__value">-- mg/L</span>
@@ -81,46 +81,32 @@
               </div>
             </div>
 
-            <div class="card card--kpi metric-card">
-              <div class="card__label">Water Level</div>
-              <div class="card__value-row">
-                <span id="f-wl-value" class="card__value">-- cm</span>
-                <span id="f-wl-trend" class="card__trend">--</span>
+            <!-- Line chart main panel -->
+            <div class="card card--wide">
+              <div class="card__header">
+                <div>
+                  <div class="card__label">Sensor history</div>
+                  <div class="card__sub">Last 5 minutes</div>
+                </div>
+                <div class="card__header-controls">
+                  <select id="time-range">
+                    <option value="300">Last 5 minutes</option>
+                    <option value="900">Last 15 minutes</option>
+                    <option value="3600">Last hour</option>
+                  </select>
+                  <button id="pause-btn" class="secondary">Pause</button>
+                </div>
               </div>
+              <canvas id="history-chart"></canvas>
             </div>
 
-            <!-- Filter prediction spans both rows -->
-            <div id="f-quality-card" class="card card--kpi card--live filter-prediction">
-              <div class="card__label">Filter prediction (model output)</div>
-              <div class="card__value-row">
-                <span id="f-quality-predicted" class="card__value">--</span>
+            <!-- Recent readings list -->
+            <div class="card card--list">
+              <div class="card__header">
+                <div class="card__label">Recent readings</div>
               </div>
+              <ul id="recent-readings" class="reading-list"></ul>
             </div>
-          </div>
-          <!-- History chart full width -->
-          <div class="card card--wide">
-            <div class="card__header">
-              <div>
-                <div class="card__label">Sensor history</div>
-                <div class="card__sub">Last 5 minutes</div>
-              </div>
-              <div class="card__header-controls">
-                <select id="time-range">
-                  <option value="300">Last 5 minutes</option>
-                  <option value="900">Last 15 minutes</option>
-                  <option value="3600">Last hour</option>
-                </select>
-                <button id="pause-btn" class="secondary">Pause</button>
-              </div>
-            </div>
-            <canvas id="history-chart"></canvas>
-          </div>
-          <!-- Recent readings list full width -->
-          <div class="card card--list">
-            <div class="card__header">
-              <div class="card__label">Recent readings</div>
-            </div>
-            <ul id="recent-readings" class="reading-list"></ul>
           </div>
         </section>
 
@@ -179,8 +165,9 @@
 
         <!-- Filter Quality Monitoring view -->
         <section id="view-filter" class="view">
-          <div class="grid">
-            <div class="card card--kpi card--live">
+          <div class="grid grid--filter">
+            <!-- 2x2 Metrics -->
+            <div class="card card--kpi card--live metric-card">
               <div class="card__label">Turbidity</div>
               <div class="card__value-row">
                 <span id="f-turb-value" class="card__value">-- NTU</span>
@@ -189,7 +176,7 @@
               </div>
             </div>
 
-            <div class="card card--kpi card--live">
+            <div class="card card--kpi card--live metric-card">
               <div class="card__label">pH</div>
               <div class="card__value-row">
                 <span id="f-ph-value" class="card__value">--</span>
@@ -197,7 +184,7 @@
               </div>
             </div>
 
-            <div class="card card--kpi card--live">
+            <div class="card card--kpi card--live metric-card">
               <div class="card__label">TDS</div>
               <div class="card__value-row">
                 <span id="f-tds-value" class="card__value">-- mg/L</span>
@@ -205,14 +192,7 @@
               </div>
             </div>
 
-            <div id="f-quality-card" class="card card--kpi card--live">
-              <div class="card__label">Filter prediction (model output)</div>
-              <div class="card__value-row">
-                <span id="f-quality-predicted" class="card__value">--</span>
-              </div>
-            </div>
-
-            <div class="card card--kpi card--live">
+            <div class="card card--kpi card--live metric-card">
               <div class="card__label">Water level (quality board)</div>
               <div class="card__value-row">
                 <span id="f-wl-value" class="card__value">-- cm</span>
@@ -220,7 +200,13 @@
               </div>
             </div>
 
-           
+            <!-- Filter prediction spans both rows -->
+            <div id="f-quality-card" class="card card--kpi card--live filter-prediction">
+              <div class="card__label">Filter prediction (model output)</div>
+              <div class="card__value-row">
+                <span id="f-quality-predicted" class="card__value">--</span>
+              </div>
+            </div>
           </div>
         </section>
       </main>
