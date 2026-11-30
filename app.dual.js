@@ -413,7 +413,7 @@ function renderFilterPrediction(samples) {
     : predictFilterClassFromEfficiency(efficiency);
 
   const needsChange = prediction === 1;
-  const actionText = needsChange ? 'CHANGE FILTER' : 'FILTER OKAY';
+  const actionText = needsChange ? 'CHANGE FILTER' : 'FILTER OPTIMAL';
   const klass = needsChange ? 'dirty' : 'clear';
 
   elements.fQualityPredicted.textContent = actionText;

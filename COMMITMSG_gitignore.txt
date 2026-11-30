@@ -1,0 +1,6 @@
+gitignore: keep .vercel/ and .env* out of the repo
+
+The Vercel CLI appends these on `vercel link`. Document why they are
+there so nobody removes them:
+  - ".vercel/"    project link state, regenerated per clone
+  - ".env.local"  a VERCEL_OIDC_TOKEN, issued at link time

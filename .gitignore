@@ -1,12 +1,16 @@
-# Firmware is intentionally excluded from this public repository.
-# It contains WiFi credentials and device secrets.
+# --- Secret-bearing: never commit ---
+# Firmware contains WiFi credentials and device secrets.
 /firmware/
 
-# Dependencies
-node_modules/
-
-# OS / editor cruft
-.DS_Store
-Thumbs.db
+# --- Vercel local artifacts ---
+# ".vercel/" holds project link state; ".env.local" holds a VERCEL_OIDC_TOKEN
+# issued by "vercel link". Both stay local.
 .vercel
 .env*
+
+# --- Dependencies ---
+node_modules/
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
