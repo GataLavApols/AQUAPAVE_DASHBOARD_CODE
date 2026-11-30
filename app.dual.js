@@ -133,7 +133,7 @@ function connectFirebase() {
       if (!data) return;
       ingestWaterSample(data);
       state.devices.water.received = true;
-      markUpdated();
+      markUpdated(data.serverTimestamp);
     },
     onError
   );
@@ -145,14 +145,14 @@ function connectFirebase() {
       if (!data) return;
       ingestQualitySample(data);
       state.devices.quality.received = true;
-      markUpdated();
+      markUpdated(data.serverTimestamp);
     },
     onError
   );
 }
 
-function markUpdated() {
-  state.lastUpdate = Date.now();
+function markUpdated(serverTs) {
+  state.lastUpdate = serverTs || Date.now();
   state.offline = false;
   refreshFirebaseStatus();
   renderAll();
