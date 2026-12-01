@@ -273,53 +273,57 @@ function renderAll() {
 }
 
 function clearAllValues() {
-  if (elements.turbValue) elements.turbValue.textContent = '-- NTU';
-  if (elements.turbTrend) elements.turbTrend.textContent = '--';
-  if (elements.turbClarity) elements.turbClarity.textContent = '--';
-  if (elements.turbClarity) elements.turbClarity.className = 'status-pill status-pill--unknown';
+  try {
+    if (elements.turbValue) elements.turbValue.textContent = '-- NTU';
+    if (elements.turbTrend) elements.turbTrend.textContent = '--';
+    if (elements.turbClarity) elements.turbClarity.textContent = '--';
+    if (elements.turbClarity) elements.turbClarity.className = 'status-pill status-pill--unknown';
 
-  if (elements.phValue) elements.phValue.textContent = '--';
-  if (elements.phTrend) elements.phTrend.textContent = '--';
+    if (elements.phValue) elements.phValue.textContent = '--';
+    if (elements.phTrend) elements.phTrend.textContent = '--';
 
-  if (elements.tdsValue) elements.tdsValue.textContent = '-- mg/L';
-  if (elements.tdsTrend) elements.tdsTrend.textContent = '--';
+    if (elements.tdsValue) elements.tdsValue.textContent = '-- mg/L';
+    if (elements.tdsTrend) elements.tdsTrend.textContent = '--';
 
-  if (elements.wlGaugeValue) elements.wlGaugeValue.textContent = '-- %';
-  if (elements.wlCurrent) elements.wlCurrent.textContent = '-- % (-- cm)';
-  if (elements.wlTrend) elements.wlTrend.textContent = '--';
-  if (elements.distCurrent) elements.distCurrent.textContent = '-- cm';
-  if (elements.distTrend) elements.distTrend.textContent = '--';
-  if (elements.wlTankHeight) elements.wlTankHeight.textContent = '--';
-  if (elements.wlCurrentCm) elements.wlCurrentCm.textContent = '--';
-  if (elements.wlRate) elements.wlRate.textContent = '--';
-  if (elements.wlFlow) elements.wlFlow.textContent = '-- L/min';
-  if (elements.wlFlowTrend) elements.wlFlowTrend.textContent = '--';
-  if (elements.wlValve) elements.wlValve.textContent = '--';
-  if (elements.wlValve) elements.wlValve.className = 'status-pill status-pill--unknown';
-  if (elements.wlPredicted) elements.wlPredicted.textContent = '-- cm';
-  if (elements.wlPredictionState) elements.wlPredictionState.textContent = '--';
-  if (elements.wlPredictionState) elements.wlPredictionState.className = 'status-pill status-pill--unknown';
+    if (elements.wlGaugeValue) elements.wlGaugeValue.textContent = '-- %';
+    if (elements.wlCurrent) elements.wlCurrent.textContent = '-- % (-- cm)';
+    if (elements.wlTrend) elements.wlTrend.textContent = '--';
+    if (elements.distCurrent) elements.distCurrent.textContent = '-- cm';
+    if (elements.distTrend) elements.distTrend.textContent = '--';
+    if (elements.wlTankHeight) elements.wlTankHeight.textContent = '--';
+    if (elements.wlCurrentCm) elements.wlCurrentCm.textContent = '--';
+    if (elements.wlRate) elements.wlRate.textContent = '--';
+    if (elements.wlFlow) elements.wlFlow.textContent = '-- L/min';
+    if (elements.wlFlowTrend) elements.wlFlowTrend.textContent = '--';
+    if (elements.wlValve) elements.wlValve.textContent = '--';
+    if (elements.wlValve) elements.wlValve.className = 'status-pill status-pill--unknown';
+    if (elements.wlPredicted) elements.wlPredicted.textContent = '-- cm';
+    if (elements.wlPredictionState) elements.wlPredictionState.textContent = '--';
+    if (elements.wlPredictionState) elements.wlPredictionState.className = 'status-pill status-pill--unknown';
 
-  if (elements.fTurbValue) elements.fTurbValue.textContent = '-- NTU';
-  if (elements.fTurbTrend) elements.fTurbTrend.textContent = '--';
-  if (elements.fTurbClarity) elements.fTurbClarity.textContent = '--';
-  if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
-  if (elements.fPhValue) elements.fPhValue.textContent = '--';
-  if (elements.fPhTrend) elements.fPhTrend.textContent = '--';
-  if (elements.fTdsValue) elements.fTdsValue.textContent = '-- mg/L';
-  if (elements.fTdsTrend) elements.fTdsTrend.textContent = '--';
-  if (elements.fQualityPredicted) elements.fQualityPredicted.textContent = '--';
-  if (elements.fWlValue) elements.fWlValue.textContent = '-- cm';
-  if (elements.fWlTrend) elements.fWlTrend.textContent = '--';
+    if (elements.fTurbValue) elements.fTurbValue.textContent = '-- NTU';
+    if (elements.fTurbTrend) elements.fTurbTrend.textContent = '--';
+    if (elements.fTurbClarity) elements.fTurbClarity.textContent = '--';
+    if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
+    if (elements.fPhValue) elements.fPhValue.textContent = '--';
+    if (elements.fPhTrend) elements.fPhTrend.textContent = '--';
+    if (elements.fTdsValue) elements.fTdsValue.textContent = '-- mg/L';
+    if (elements.fTdsTrend) elements.fTdsTrend.textContent = '--';
+    if (elements.fQualityPredicted) elements.fQualityPredicted.textContent = '--';
+    if (elements.fWlValue) elements.fWlValue.textContent = '-- cm';
+    if (elements.fWlTrend) elements.fWlTrend.textContent = '--';
 
-  if (elements.recentList) elements.recentList.textContent = '';
+    if (elements.recentList) elements.recentList.textContent = '';
 
-  if (state.charts.history) {
-    state.charts.history.data.labels = [];
-    state.charts.history.data.datasets.forEach((d) => {
-      d.data = [];
-    });
-    state.charts.history.update('none');
+    if (state.charts.history) {
+      state.charts.history.data.labels = [];
+      state.charts.history.data.datasets.forEach((d) => {
+        d.data = [];
+      });
+      state.charts.history.update('none');
+    }
+  } catch (e) {
+    console.error('[Dashboard] clearAllValues error:', e);
   }
 }
 
