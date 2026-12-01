@@ -261,6 +261,10 @@ function ingestWaterSample(raw) {
 
 /* ── Rendering ── */
 
+function setText(el, text) {
+  if (el) el.textContent = text;
+}
+
 function renderAll() {
   if (state.offline) {
     clearAllValues();
@@ -274,44 +278,44 @@ function renderAll() {
 
 function clearAllValues() {
   try {
-    if (elements.turbValue) elements.turbValue.textContent = '-- NTU';
-    if (elements.turbTrend) elements.turbTrend.textContent = '--';
-    if (elements.turbClarity) elements.turbClarity.textContent = '--';
+    if (elements.turbValue) setText(elements.turbValue, '-- NTU');
+    if (elements.turbTrend) setText(elements.turbTrend, '--');
+    if (elements.turbClarity) setText(elements.turbClarity, '--');
     if (elements.turbClarity) elements.turbClarity.className = 'status-pill status-pill--unknown';
 
-    if (elements.phValue) elements.phValue.textContent = '--';
-    if (elements.phTrend) elements.phTrend.textContent = '--';
+    if (elements.phValue) setText(elements.phValue, '--');
+    if (elements.phTrend) setText(elements.phTrend, '--');
 
-    if (elements.tdsValue) elements.tdsValue.textContent = '-- mg/L';
-    if (elements.tdsTrend) elements.tdsTrend.textContent = '--';
+    if (elements.tdsValue) setText(elements.tdsValue, '-- mg/L');
+    if (elements.tdsTrend) setText(elements.tdsTrend, '--');
 
-    if (elements.wlGaugeValue) elements.wlGaugeValue.textContent = '-- %';
-    if (elements.wlCurrent) elements.wlCurrent.textContent = '-- % (-- cm)';
-    if (elements.wlTrend) elements.wlTrend.textContent = '--';
-    if (elements.distCurrent) elements.distCurrent.textContent = '-- cm';
-    if (elements.distTrend) elements.distTrend.textContent = '--';
-    if (elements.wlTankHeight) elements.wlTankHeight.textContent = '--';
-    if (elements.wlCurrentCm) elements.wlCurrentCm.textContent = '--';
-    if (elements.wlRate) elements.wlRate.textContent = '--';
-    if (elements.wlFlow) elements.wlFlow.textContent = '-- L/min';
-    if (elements.wlFlowTrend) elements.wlFlowTrend.textContent = '--';
-    if (elements.wlValve) elements.wlValve.textContent = '--';
+    if (elements.wlGaugeValue) setText(elements.wlGaugeValue, '-- %');
+    if (elements.wlCurrent) setText(elements.wlCurrent, '-- % (-- cm)');
+    if (elements.wlTrend) setText(elements.wlTrend, '--');
+    if (elements.distCurrent) setText(elements.distCurrent, '-- cm');
+    if (elements.distTrend) setText(elements.distTrend, '--');
+    if (elements.wlTankHeight) setText(elements.wlTankHeight, '--');
+    if (elements.wlCurrentCm) setText(elements.wlCurrentCm, '--');
+    if (elements.wlRate) setText(elements.wlRate, '--');
+    if (elements.wlFlow) setText(elements.wlFlow, '-- L/min');
+    if (elements.wlFlowTrend) setText(elements.wlFlowTrend, '--');
+    if (elements.wlValve) setText(elements.wlValve, '--');
     if (elements.wlValve) elements.wlValve.className = 'status-pill status-pill--unknown';
-    if (elements.wlPredicted) elements.wlPredicted.textContent = '-- cm';
-    if (elements.wlPredictionState) elements.wlPredictionState.textContent = '--';
+    if (elements.wlPredicted) setText(elements.wlPredicted, '-- cm');
+    if (elements.wlPredictionState) setText(elements.wlPredictionState, '--');
     if (elements.wlPredictionState) elements.wlPredictionState.className = 'status-pill status-pill--unknown';
 
-    if (elements.fTurbValue) elements.fTurbValue.textContent = '-- NTU';
-    if (elements.fTurbTrend) elements.fTurbTrend.textContent = '--';
-    if (elements.fTurbClarity) elements.fTurbClarity.textContent = '--';
+    if (elements.fTurbValue) setText(elements.fTurbValue, '-- NTU');
+    if (elements.fTurbTrend) setText(elements.fTurbTrend, '--');
+    if (elements.fTurbClarity) setText(elements.fTurbClarity, '--');
     if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
-    if (elements.fPhValue) elements.fPhValue.textContent = '--';
-    if (elements.fPhTrend) elements.fPhTrend.textContent = '--';
-    if (elements.fTdsValue) elements.fTdsValue.textContent = '-- mg/L';
-    if (elements.fTdsTrend) elements.fTdsTrend.textContent = '--';
-    if (elements.fQualityPredicted) elements.fQualityPredicted.textContent = '--';
-    if (elements.fWlValue) elements.fWlValue.textContent = '-- cm';
-    if (elements.fWlTrend) elements.fWlTrend.textContent = '--';
+    if (elements.fPhValue) setText(elements.fPhValue, '--');
+    if (elements.fPhTrend) setText(elements.fPhTrend, '--');
+    if (elements.fTdsValue) setText(elements.fTdsValue, '-- mg/L');
+    if (elements.fTdsTrend) setText(elements.fTdsTrend, '--');
+    if (elements.fQualityPredicted) setText(elements.fQualityPredicted, '--');
+    if (elements.fWlValue) setText(elements.fWlValue, '-- cm');
+    if (elements.fWlTrend) setText(elements.fWlTrend, '--');
 
     if (elements.recentList) elements.recentList.textContent = '';
 
@@ -333,9 +337,9 @@ function renderQuality() {
   if (!s.length) return;
   const latest = s[s.length - 1];
 
-  elements.turbValue.textContent = `${latest.turbidity.toFixed(2)} NTU`;
-  elements.phValue.textContent = latest.ph.toFixed(2);
-  elements.tdsValue.textContent = `${latest.tds.toFixed(0)} mg/L`;
+  setText(elements.turbValue, `${latest.turbidity.toFixed(2)} NTU`);
+  setText(elements.phValue, latest.ph.toFixed(2));
+  setText(elements.tdsValue, `${latest.tds.toFixed(0)} mg/L`);
 
   applyTrend(elements.turbTrend, s, 'turbidity', ' NTU');
   applyTrend(elements.phTrend, s, 'ph', '');
@@ -343,9 +347,9 @@ function renderQuality() {
   renderTurbidityClarity(latest);
   renderFilterPrediction(s);
 
-  elements.fTurbValue.textContent = elements.turbValue.textContent;
-  elements.fPhValue.textContent = elements.phValue.textContent;
-  elements.fTdsValue.textContent = elements.tdsValue.textContent;
+  setText(elements.fTurbValue, elements.turbValue.textContent);
+  setText(elements.fPhValue, elements.phValue.textContent);
+  setText(elements.fTdsValue, elements.tdsValue.textContent);
   elements.fTurbTrend.textContent = elements.turbTrend.textContent;
   elements.fTurbTrend.className = elements.turbTrend.className;
   elements.fPhTrend.textContent = elements.phTrend.textContent;
@@ -356,10 +360,10 @@ function renderQuality() {
   elements.fTurbClarity.className = elements.turbClarity.className;
 
   if (typeof latest.waterLevelCm === 'number') {
-    elements.fWlValue.textContent = `${latest.waterLevelCm.toFixed(2)} cm`;
+    setText(elements.fWlValue, `${latest.waterLevelCm.toFixed(2)} cm`);
     applyTrend(elements.fWlTrend, s, 'waterLevelCm', ' cm', 2);
   } else {
-    elements.fWlValue.textContent = '-- cm';
+    setText(elements.fWlValue, '-- cm');
     elements.fWlTrend.textContent = '--';
     elements.fWlTrend.classList.remove('card__trend--down');
   }
@@ -374,22 +378,22 @@ function renderWater() {
   const currentPercent = (latest.waterLevel * 100).toFixed(0);
   const currentCm = typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--';
 
-  elements.wlGaugeValue.textContent = `${currentPercent} %`;
-  elements.wlCurrent.textContent = `${currentPercent} % (${currentCm} cm)`;
+  setText(elements.wlGaugeValue, `${currentPercent} %`);
+  setText(elements.wlCurrent, `${currentPercent} % (${currentCm} cm)`);
   applyTrendPercent(elements.wlTrend, s, 'waterLevel');
 
   if (typeof latest.distanceCm === 'number') {
-    elements.distCurrent.textContent = `${latest.distanceCm.toFixed(1)} cm`;
+    setText(elements.distCurrent, `${latest.distanceCm.toFixed(1)} cm`);
     applyTrend(elements.distTrend, s, 'distanceCm', ' cm', 1);
   }
 
-  elements.wlTankHeight.textContent = typeof latest.tankHeightCm === 'number' ? latest.tankHeightCm.toFixed(1) : '--';
-  elements.wlCurrentCm.textContent = typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--';
-  elements.wlRate.textContent = typeof latest.waterRateCmPerSec === 'number' ? latest.waterRateCmPerSec.toFixed(4) : '--';
+  setText(elements.wlTankHeight, typeof latest.tankHeightCm === 'number' ? latest.tankHeightCm.toFixed(1) : '--');
+  setText(elements.wlCurrentCm, typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--');
+  setText(elements.wlRate, typeof latest.waterRateCmPerSec === 'number' ? latest.waterRateCmPerSec.toFixed(4) : '--');
 
   if (elements.wlFlow) {
-    elements.wlFlow.textContent =
-      typeof latest.waterFlowLmin === 'number' ? `${latest.waterFlowLmin.toFixed(2)} L/min` : '-- L/min';
+    setText(elements.wlFlow,
+      typeof latest.waterFlowLmin === 'number' ? `${latest.waterFlowLmin.toFixed(2)} L/min` : '-- L/min');
     applyTrend(elements.wlFlowTrend, s, 'waterFlowLmin', ' L/min', 2);
   }
 
@@ -400,10 +404,10 @@ function renderWater() {
   }
 
   if (latest.predictionReady && typeof latest.predictedWaterLevel10s === 'number') {
-    elements.wlPredicted.textContent = `${latest.predictedWaterLevel10s.toFixed(2)} cm`;
+    setText(elements.wlPredicted, `${latest.predictedWaterLevel10s.toFixed(2)} cm`);
     setPill(elements.wlPredictionState, 'Prediction ready', 'ready');
   } else {
-    elements.wlPredicted.textContent = '-- cm';
+    setText(elements.wlPredicted, '-- cm');
     setPill(elements.wlPredictionState, 'Warming up (filling history)', 'unknown');
   }
 }
@@ -524,6 +528,7 @@ function setPill(el, text, kind) {
 }
 
 function setPredictionTone(el, kind) {
+  if (!el) return;
   el.classList.remove('card__value--clear', 'card__value--dirty', 'card__value--unknown');
   if (kind === 'clear') el.classList.add('card__value--clear');
   else if (kind === 'dirty') el.classList.add('card__value--dirty');
