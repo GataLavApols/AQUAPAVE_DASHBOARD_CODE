@@ -139,7 +139,7 @@ function connectFirebase() {
       ingestWaterSample(data);
       console.log('[Firebase] Water sample ingested, history length:', state.devices.water.history.length);
       state.devices.water.received = true;
-      markUpdated(data.serverTimestamp);
+      markUpdated();
     },
     onError
   );
@@ -151,14 +151,14 @@ function connectFirebase() {
       if (!data) return;
       ingestQualitySample(data);
       state.devices.quality.received = true;
-      markUpdated(data.serverTimestamp);
+      markUpdated();
     },
     onError
   );
 }
 
-function markUpdated(serverTs) {
-  state.lastUpdate = serverTs || Date.now();
+function markUpdated() {
+  state.lastUpdate = Date.now();
   state.offline = false;
   console.log('[Dashboard] markUpdated called, lastUpdate:', state.lastUpdate);
   refreshFirebaseStatus();
