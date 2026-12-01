@@ -118,11 +118,12 @@ function connectFirebase() {
 
   db.ref('.info/connected').on('value', (snap) => {
     state.connected = snap.val() === true;
+    console.log('[Firebase] Connection state:', state.connected);
     refreshFirebaseStatus();
   });
 
   const onError = (err) => {
-    console.error('Firebase listen error', err);
+    console.error('[Firebase] Listen error:', err?.code || err?.message || 'unknown');
     setFirebaseStatus(`Firebase error: ${err?.code || err?.message || 'unknown'}`, 'error');
   };
 
@@ -130,8 +131,13 @@ function connectFirebase() {
     'value',
     (snap) => {
       const data = snap.val();
-      if (!data) return;
+      console.log('[Firebase] Water data received:', data);
+      if (!data) {
+        console.log('[Firebase] Water data is null/empty');
+        return;
+      }
       ingestWaterSample(data);
+      console.log('[Firebase] Water sample ingested, history length:', state.devices.water.history.length);
       state.devices.water.received = true;
       markUpdated(data.serverTimestamp);
     },
@@ -154,6 +160,7 @@ function connectFirebase() {
 function markUpdated(serverTs) {
   state.lastUpdate = serverTs || Date.now();
   state.offline = false;
+  console.log('[Dashboard] markUpdated called, lastUpdate:', state.lastUpdate);
   refreshFirebaseStatus();
   renderAll();
 }
@@ -359,6 +366,7 @@ function renderWater() {
   const s = state.devices.water.history;
   if (!s.length) return;
   const latest = s[s.length - 1];
+  console.log('[Render] Water data:', latest);
   const currentPercent = (latest.waterLevel * 100).toFixed(0);
   const currentCm = typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--';
 
