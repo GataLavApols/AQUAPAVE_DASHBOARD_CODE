@@ -286,7 +286,7 @@ function clearAllValues() {
     if (elements.phValue) setText(elements.phValue, '--');
     if (elements.phTrend) setText(elements.phTrend, '--');
 
-    if (elements.tdsValue) setText(elements.tdsValue, '-- mg/L');
+    if (elements.tdsValue) setText(elements.tdsValue, '-- ppm');
     if (elements.tdsTrend) setText(elements.tdsTrend, '--');
 
     if (elements.wlGaugeValue) setText(elements.wlGaugeValue, '-- %');
@@ -301,6 +301,7 @@ function clearAllValues() {
     if (elements.wlFlowTrend) setText(elements.wlFlowTrend, '--');
     if (elements.wlValve) setText(elements.wlValve, '--');
     if (elements.wlValve) elements.wlValve.className = 'status-pill status-pill--unknown';
+    if (elements.wlValve?.closest('.card')) setPredictionCardTone(elements.wlValve.closest('.card'), 'unknown');
     if (elements.wlPredicted) setText(elements.wlPredicted, '-- cm');
     if (elements.wlPredictionState) setText(elements.wlPredictionState, '--');
     if (elements.wlPredictionState) elements.wlPredictionState.className = 'status-pill status-pill--unknown';
@@ -311,7 +312,7 @@ function clearAllValues() {
     if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
     if (elements.fPhValue) setText(elements.fPhValue, '--');
     if (elements.fPhTrend) setText(elements.fPhTrend, '--');
-    if (elements.fTdsValue) setText(elements.fTdsValue, '-- mg/L');
+    if (elements.fTdsValue) setText(elements.fTdsValue, '-- ppm');
     if (elements.fTdsTrend) setText(elements.fTdsTrend, '--');
     if (elements.fQualityPredicted) setText(elements.fQualityPredicted, '--');
     if (elements.fWlValue) setText(elements.fWlValue, '-- cm');
@@ -339,11 +340,11 @@ function renderQuality() {
 
   setText(elements.turbValue, `${latest.turbidity.toFixed(2)} NTU`);
   setText(elements.phValue, latest.ph.toFixed(2));
-  setText(elements.tdsValue, `${latest.tds.toFixed(0)} mg/L`);
+  setText(elements.tdsValue, `${latest.tds.toFixed(0)} ppm`);
 
   applyTrend(elements.turbTrend, s, 'turbidity', ' NTU');
   applyTrend(elements.phTrend, s, 'ph', '');
-  applyTrend(elements.tdsTrend, s, 'tds', ' mg/L');
+  applyTrend(elements.tdsTrend, s, 'tds', ' ppm');
   renderTurbidityClarity(latest);
   renderFilterPrediction(s);
 
@@ -379,10 +380,10 @@ function renderWater() {
   const currentCm = typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--';
 
   setText(elements.wlGaugeValue, `${currentPercent} %`);
-  setText(elements.wlCurrent, `${currentPercent} % (${currentCm} cm)`);
+  setText(elements.wlCurrent, `${currentPercent} % • ${currentCm} cm`);
   applyTrendPercent(elements.wlTrend, s, 'waterLevel');
 
-  if (typeof latest.distanceCm === 'number') {
+  if (elements.distCurrent && typeof latest.distanceCm === 'number') {
     setText(elements.distCurrent, `${latest.distanceCm.toFixed(1)} cm`);
     applyTrend(elements.distTrend, s, 'distanceCm', ' cm', 1);
   }
@@ -398,9 +399,16 @@ function renderWater() {
   }
 
   if (elements.wlValve) {
-    if (latest.valveOpen === true) setPill(elements.wlValve, 'VALVE OPEN', 'dirty');
-    else if (latest.valveOpen === false) setPill(elements.wlValve, 'VALVE CLOSED', 'clear');
-    else setPill(elements.wlValve, '--', 'unknown');
+    if (latest.valveOpen === true) {
+      setPill(elements.wlValve, 'VALVE OPEN', 'dirty');
+      setPredictionCardTone(elements.wlValve.closest('.card'), 'dirty');
+    } else if (latest.valveOpen === false) {
+      setPill(elements.wlValve, 'VALVE CLOSED', 'clear');
+      setPredictionCardTone(elements.wlValve.closest('.card'), 'clear');
+    } else {
+      setPill(elements.wlValve, '--', 'unknown');
+      setPredictionCardTone(elements.wlValve.closest('.card'), 'unknown');
+    }
   }
 
   if (latest.predictionReady && typeof latest.predictedWaterLevel10s === 'number') {
@@ -415,7 +423,7 @@ function renderWater() {
 function initCharts() {
   state.charts.history = new Chart(elements.historyCanvas.getContext('2d'), {
     type: 'line',
-    data: { labels: [], datasets: [{ label: 'Turbidity (NTU)', data: [], borderColor: '#2563eb', tension: 0.35 }, { label: 'pH', data: [], borderColor: '#22c55e', tension: 0.35 }, { label: 'TDS (mg/L)', data: [], borderColor: '#a855f7', tension: 0.35, yAxisID: 'y2' }] },
+    data: { labels: [], datasets: [{ label: 'Turbidity (NTU)', data: [], borderColor: '#2563eb', tension: 0.35 }, { label: 'pH', data: [], borderColor: '#22c55e', tension: 0.35 }, { label: 'TDS (ppm)', data: [], borderColor: '#a855f7', tension: 0.35, yAxisID: 'y2' }] },
     options: { maintainAspectRatio: false, scales: { y2: { position: 'right', grid: { drawOnChartArea: false } } } },
   });
 }
