@@ -290,7 +290,7 @@ function clearAllValues() {
     if (elements.tdsTrend) setText(elements.tdsTrend, '--');
 
     if (elements.wlGaugeValue) setText(elements.wlGaugeValue, '-- %');
-    if (elements.wlCurrent) setText(elements.wlCurrent, '-- % (-- cm)');
+    if (elements.wlCurrent) setText(elements.wlCurrent, '-- cm');
     if (elements.wlTrend) setText(elements.wlTrend, '--');
     if (elements.distCurrent) setText(elements.distCurrent, '-- cm');
     if (elements.distTrend) setText(elements.distTrend, '--');
@@ -380,8 +380,8 @@ function renderWater() {
   const currentCm = typeof latest.waterLevelCm === 'number' ? latest.waterLevelCm.toFixed(2) : '--';
 
   setText(elements.wlGaugeValue, `${currentPercent} %`);
-  setText(elements.wlCurrent, `${currentPercent} % • ${currentCm} cm`);
-  applyTrendPercent(elements.wlTrend, s, 'waterLevel');
+  setText(elements.wlCurrent, `${currentCm} cm`);
+  applyTrend(elements.wlTrend, s, 'waterLevelCm', ' cm', 2);
 
   if (elements.distCurrent && typeof latest.distanceCm === 'number') {
     setText(elements.distCurrent, `${latest.distanceCm.toFixed(1)} cm`);

@@ -447,8 +447,9 @@ button:disabled {
   letter-spacing: 0.04em;
   position: relative;
   z-index: 1;
-  min-height: 22px;
-  line-height: 1.2;
+  min-height: 40px;
+  line-height: 1.25;
+  display: block;
 }
 
 .card__sub {
