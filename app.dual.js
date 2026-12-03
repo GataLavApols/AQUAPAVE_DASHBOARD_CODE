@@ -61,7 +61,6 @@ const elements = {
   wlValve: document.getElementById('wl-valve'),
   fTurbValue: document.getElementById('f-turb-value'),
   fTurbTrend: document.getElementById('f-turb-trend'),
-  fTurbClarity: document.getElementById('f-turb-clarity'),
   fPhValue: document.getElementById('f-ph-value'),
   fPhTrend: document.getElementById('f-ph-trend'),
   fTdsValue: document.getElementById('f-tds-value'),
@@ -308,8 +307,6 @@ function clearAllValues() {
 
     if (elements.fTurbValue) setText(elements.fTurbValue, '-- NTU');
     if (elements.fTurbTrend) setText(elements.fTurbTrend, '--');
-    if (elements.fTurbClarity) setText(elements.fTurbClarity, '--');
-    if (elements.fTurbClarity) elements.fTurbClarity.className = 'status-pill status-pill--unknown';
     if (elements.fPhValue) setText(elements.fPhValue, '--');
     if (elements.fPhTrend) setText(elements.fPhTrend, '--');
     if (elements.fTdsValue) setText(elements.fTdsValue, '-- ppm');
@@ -357,8 +354,6 @@ function renderQuality() {
   elements.fPhTrend.className = elements.phTrend.className;
   elements.fTdsTrend.textContent = elements.tdsTrend.textContent;
   elements.fTdsTrend.className = elements.tdsTrend.className;
-  elements.fTurbClarity.textContent = elements.turbClarity.textContent;
-  elements.fTurbClarity.className = elements.turbClarity.className;
 
   if (typeof latest.waterLevelCm === 'number') {
     setText(elements.fWlValue, `${latest.waterLevelCm.toFixed(2)} cm`);
