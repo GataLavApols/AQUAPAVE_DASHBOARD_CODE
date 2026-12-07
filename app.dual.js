@@ -11,6 +11,9 @@ const FIREBASE_CONFIG = {
 
 const WATER_PATH = 'aquapave/upper_tank';
 const QUALITY_PATH = 'aquapave/filter';
+// Written by the dashboard, read by the upper-tank ESP32.
+// Kept separate from WATER_PATH because the firmware overwrites that node every second.
+const VALVE_OVERRIDE_PATH = 'aquapave/control/upper_tank/valveOverride';
 
 const MAX_POINTS = 1500;
 const OFFLINE_THRESHOLD_MS = 30000;
@@ -30,7 +33,9 @@ const state = {
   },
   charts: { history: null },
   offline: false,
+  valveOverride: { known: false, active: false, pending: false, error: null },
 };
+let db = null;
 
 const elements = {
   firebaseStatus: document.getElementById('firebase-status'),
@@ -59,6 +64,8 @@ const elements = {
   wlFlow: document.getElementById('wl-flow'),
   wlFlowTrend: document.getElementById('wl-flow-trend'),
   wlValve: document.getElementById('wl-valve'),
+  wlValveOverride: document.getElementById('wl-valve-override'),
+  wlValveOverrideNote: document.getElementById('wl-valve-override-note'),
   fTurbValue: document.getElementById('f-turb-value'),
   fTurbTrend: document.getElementById('f-turb-trend'),
   fPhValue: document.getElementById('f-ph-value'),
@@ -98,6 +105,47 @@ function bindEvents() {
     elements.pauseBtn.textContent = state.paused ? 'Resume' : 'Pause';
   });
   elements.timeRange?.addEventListener('change', renderHistoryChart);
+  elements.wlValveOverride?.addEventListener('click', toggleValveOverride);
+}
+
+/* ── Manual valve override ── */
+
+function toggleValveOverride() {
+  const o = state.valveOverride;
+  if (!db || !o.known || o.pending) return;
+  const next = !o.active;
+  o.pending = true;
+  o.error = null;
+  renderValveOverride();
+  db.ref(VALVE_OVERRIDE_PATH)
+    .set(next)
+    .catch((err) => {
+      console.error('[Firebase] Valve override write failed:', err?.code || err?.message);
+      o.error = `Could not send command (${err?.code || err?.message || 'unknown'})`;
+    })
+    .finally(() => {
+      o.pending = false;
+      renderValveOverride();
+    });
+}
+
+function renderValveOverride() {
+  const btn = elements.wlValveOverride;
+  if (!btn) return;
+  const o = state.valveOverride;
+  btn.disabled = !o.known || o.pending;
+  btn.classList.toggle('valve-override--open', o.active);
+  btn.classList.toggle('valve-override--closed', !o.active);
+  btn.setAttribute('aria-pressed', String(o.active));
+  btn.textContent = o.active ? 'Close valve (override on)' : 'Open valve (override)';
+
+  let note;
+  if (o.error) note = o.error;
+  else if (!o.known) note = 'Connecting\u2026';
+  else if (o.pending) note = 'Sending command\u2026';
+  else if (o.active) note = 'Valve held open regardless of water level. Click again to close.';
+  else note = 'Automatic mode (opens at 70% for 20 s).';
+  setText(elements.wlValveOverrideNote, note);
 }
 
 /* ── Firebase ── */
@@ -113,7 +161,7 @@ function connectFirebase() {
   } catch (e) {
     // Already initialized (e.g. hot reload) — safe to ignore.
   }
-  const db = firebase.database();
+  db = firebase.database();
 
   db.ref('.info/connected').on('value', (snap) => {
     state.connected = snap.val() === true;
@@ -139,6 +187,16 @@ function connectFirebase() {
       console.log('[Firebase] Water sample ingested, history length:', state.devices.water.history.length);
       state.devices.water.received = true;
       markUpdated();
+    },
+    onError
+  );
+
+  db.ref(VALVE_OVERRIDE_PATH).on(
+    'value',
+    (snap) => {
+      state.valveOverride.known = true;
+      state.valveOverride.active = snap.val() === true;
+      renderValveOverride();
     },
     onError
   );

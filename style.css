@@ -352,6 +352,31 @@ button.system-toggle--off:hover:not(:disabled) {
   background: #dc2626;
 }
 
+/* Manual valve override (Water Level tab) */
+.valve-override {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+button.valve-override--closed {
+  background: #22c55e;
+}
+
+button.valve-override--closed:hover:not(:disabled) {
+  background: #16a34a;
+}
+
+button.valve-override--open {
+  background: var(--danger);
+}
+
+button.valve-override--open:hover:not(:disabled) {
+  background: #dc2626;
+}
+
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;

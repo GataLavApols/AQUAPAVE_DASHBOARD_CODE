@@ -2,7 +2,15 @@
   "rules": {
     "aquapave": {
       ".read": true,
-      ".write": false
+      ".write": false,
+      "control": {
+        "upper_tank": {
+          "valveOverride": {
+            ".write": true,
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
     },
     "filter": {
       ".read": true,
