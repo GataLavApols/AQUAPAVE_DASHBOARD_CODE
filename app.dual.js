@@ -73,6 +73,7 @@ const elements = {
   wlLevelCard: document.getElementById('wl-level-card'),
   wlCurrent: document.getElementById('wl-current'),
   wlTrend: document.getElementById('wl-trend'),
+  wlLevelStatus: document.getElementById('wl-level-status'),
   wlFault: document.getElementById('wl-fault'),
   distCurrent: document.getElementById('dist-current'),
   distTrend: document.getElementById('dist-trend'),
@@ -413,6 +414,10 @@ function clearAllValues() {
     if (elements.wlGaugeValue) setText(elements.wlGaugeValue, '-- %');
     if (elements.wlCurrent) setText(elements.wlCurrent, '-- cm');
     if (elements.wlTrend) setText(elements.wlTrend, '--');
+    if (elements.wlLevelStatus) {
+      setText(elements.wlLevelStatus, '--');
+      elements.wlLevelStatus.className = 'status-pill status-pill--unknown';
+    }
     if (elements.distCurrent) setText(elements.distCurrent, '-- cm');
     if (elements.distTrend) setText(elements.distTrend, '--');
     if (elements.wlTankHeight) setText(elements.wlTankHeight, '--');
@@ -500,6 +505,17 @@ function renderWater() {
   setText(elements.wlGaugeValue, `${currentPercent} %`);
   setText(elements.wlCurrent, `${currentCm} cm`);
   applyTrend(elements.wlTrend, s, 'waterLevelCm', ' cm', 2);
+
+  if (elements.wlLevelStatus) {
+    const pct = latest.waterLevel * 100;
+    if (pct >= 70) {
+      setPill(elements.wlLevelStatus, 'Danger', 'dirty');
+    } else if (pct >= 30) {
+      setPill(elements.wlLevelStatus, 'Warning', 'warning');
+    } else {
+      setPill(elements.wlLevelStatus, 'Safe', 'clear');
+    }
+  }
 
   if (elements.distCurrent && typeof latest.distanceCm === 'number') {
     setText(elements.distCurrent, `${latest.distanceCm.toFixed(1)} cm`);
@@ -874,9 +890,10 @@ function renderTurbidityClarity(s) {
 function setPill(el, text, kind) {
   if (!el) return;
   el.textContent = text;
-  el.classList.remove('status-pill--clear', 'status-pill--dirty', 'status-pill--unknown', 'status-pill--ready');
+  el.classList.remove('status-pill--clear', 'status-pill--dirty', 'status-pill--warning', 'status-pill--unknown', 'status-pill--ready');
   if (kind === 'clear') el.classList.add('status-pill--clear');
   else if (kind === 'dirty') el.classList.add('status-pill--dirty');
+  else if (kind === 'warning') el.classList.add('status-pill--warning');
   else if (kind === 'ready') el.classList.add('status-pill--ready');
   else el.classList.add('status-pill--unknown');
 }

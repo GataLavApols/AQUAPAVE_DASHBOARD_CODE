@@ -625,6 +625,12 @@ button:disabled {
   border-color: rgba(185, 28, 28, 0.2);
 }
 
+.status-pill--warning {
+  background: #fef9c3;
+  color: #a16207;
+  border-color: rgba(202, 138, 4, 0.3);
+}
+
 .status-pill--ready {
   background: var(--accent-soft);
   color: var(--accent);
