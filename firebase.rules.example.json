@@ -3,6 +3,12 @@
     "aquapave": {
       ".read": true,
       ".write": false,
+      "upper_tank": {
+        ".write": "auth != null"
+      },
+      "filter": {
+        ".write": "auth != null"
+      },
       "control": {
         "upper_tank": {
           "valveOverride": {
@@ -11,14 +17,6 @@
           }
         }
       }
-    },
-    "filter": {
-      ".read": true,
-      ".write": false
-    },
-    "upper_tank": {
-      ".read": true,
-      ".write": false
     }
   }
 }
