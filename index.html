@@ -40,6 +40,14 @@
             </p>
           </div>
           <div class="topbar__right">
+            <button
+              id="alarm-toggle-btn"
+              type="button"
+              class="secondary alarm-toggle"
+              aria-pressed="false"
+            >
+              Alarm Sound: Off
+            </button>
             <div class="topbar__connection">
               <label>Firebase Realtime Database</label>
               <span id="firebase-status" class="topbar__status">
@@ -51,6 +59,11 @@
             </div>
           </div>
         </header>
+
+        <div id="alert-banner" class="alert-banner" hidden>
+          <span class="alert-banner__icon" aria-hidden="true">!</span>
+          <span id="alert-banner-text" class="alert-banner__text"></span>
+        </div>
 
         <!-- Overview view -->
         <section id="view-overview" class="view view--active">
@@ -107,17 +120,27 @@
               </div>
               <ul id="recent-readings" class="reading-list"></ul>
             </div>
+
+            <!-- System alerts log -->
+            <div class="card card--list">
+              <div class="card__header">
+                <div class="card__label">System alerts</div>
+                <button id="clear-alerts-btn" type="button" class="secondary">Clear</button>
+              </div>
+              <ul id="alert-log-list" class="reading-list"></ul>
+            </div>
           </div>
         </section>
 
         <!-- Water Level Monitoring view -->
         <section id="view-water" class="view">
           <div class="grid">
-            <div class="card card--kpi card--live">
+            <div id="wl-level-card" class="card card--kpi card--live">
               <div class="card__label">Live water level</div>
               <div class="card__value-row">
                 <span id="wl-current" class="card__value">-- cm</span>
                 <span id="wl-trend" class="card__trend">--</span>
+                <span id="wl-fault" class="status-pill status-pill--fault" hidden>Sensor Fault — Check Probe</span>
               </div>
             </div>
 
@@ -171,19 +194,21 @@
         <section id="view-filter" class="view">
           <div class="grid grid--filter">
             <!-- 2x2 Metrics -->
-            <div class="card card--kpi card--live metric-card">
+            <div id="f-turb-card" class="card card--kpi card--live metric-card">
               <div class="card__label">Turbidity</div>
               <div class="card__value-row">
                 <span id="f-turb-value" class="card__value">-- NTU</span>
                 <span id="f-turb-trend" class="card__trend">--</span>
+                <span id="f-turb-fault" class="status-pill status-pill--fault" hidden>Sensor Fault — Check Probe</span>
               </div>
             </div>
 
-            <div class="card card--kpi card--live metric-card">
+            <div id="f-ph-card" class="card card--kpi card--live metric-card">
               <div class="card__label">pH</div>
               <div class="card__value-row">
                 <span id="f-ph-value" class="card__value">--</span>
                 <span id="f-ph-trend" class="card__trend">--</span>
+                <span id="f-ph-fault" class="status-pill status-pill--fault" hidden>Sensor Fault — Check Probe</span>
               </div>
             </div>
 
@@ -195,11 +220,12 @@
               </div>
             </div>
 
-            <div class="card card--kpi card--live metric-card">
+            <div id="f-wl-card" class="card card--kpi card--live metric-card">
               <div class="card__label">Water level (quality board)</div>
               <div class="card__value-row">
                 <span id="f-wl-value" class="card__value">-- cm</span>
                 <span id="f-wl-trend" class="card__trend">--</span>
+                <span id="f-wl-fault" class="status-pill status-pill--fault" hidden>Sensor Fault — Check Probe</span>
               </div>
             </div>
 

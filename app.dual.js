@@ -17,6 +17,10 @@ const VALVE_OVERRIDE_PATH = 'aquapave/control/upper_tank/valveOverride';
 
 const MAX_POINTS = 1500;
 const OFFLINE_THRESHOLD_MS = 30000;
+const AUTO_VALVE_THRESHOLD = 0.70;
+const FLATLINE_THRESHOLD_MS = 90000;
+const ALARM_COOLDOWN_MS = 15000;
+const MAX_ALERTS = 50;
 const TURBIDITY_CLEAR_NTU_MAX = 40;
 const TURBIDITY_DIRTY_NTU_MIN = 120;
 const FILTER_EFFICIENCY_WEIGHTS = [-0.71863848, -0.56566994, 0.73802914, -1.28926102];
@@ -28,18 +32,32 @@ const state = {
   connected: false,
   lastUpdate: null,
   devices: {
-    water: { history: [], received: false },
-    quality: { history: [], received: false },
+    water: { history: [], received: false, lastUpdate: null },
+    quality: { history: [], received: false, lastUpdate: null },
   },
   charts: { history: null },
   offline: false,
   valveOverride: { known: false, active: false, pending: false, error: null },
+  alarmEnabled: false,
+  lastAlarmMs: 0,
+  audioCtx: null,
+  activeFaults: {},
+  alertLog: [],
+  flatline: {
+    ph: { val: null, since: 0 },
+    turb: { val: null, since: 0 },
+  },
 };
 let db = null;
 
 const elements = {
   firebaseStatus: document.getElementById('firebase-status'),
   firebaseLastUpdate: document.getElementById('firebase-last-update'),
+  alarmToggleBtn: document.getElementById('alarm-toggle-btn'),
+  alertBanner: document.getElementById('alert-banner'),
+  alertBannerText: document.getElementById('alert-banner-text'),
+  alertLogList: document.getElementById('alert-log-list'),
+  clearAlertsBtn: document.getElementById('clear-alerts-btn'),
   pauseBtn: document.getElementById('pause-btn'),
   timeRange: document.getElementById('time-range'),
   historyCanvas: document.getElementById('history-chart'),
@@ -52,8 +70,10 @@ const elements = {
   tdsValue: document.getElementById('tds-value'),
   tdsTrend: document.getElementById('tds-trend'),
   wlGaugeValue: document.getElementById('waterlevel-value'),
+  wlLevelCard: document.getElementById('wl-level-card'),
   wlCurrent: document.getElementById('wl-current'),
   wlTrend: document.getElementById('wl-trend'),
+  wlFault: document.getElementById('wl-fault'),
   distCurrent: document.getElementById('dist-current'),
   distTrend: document.getElementById('dist-trend'),
   wlPredicted: document.getElementById('wl-predicted'),
@@ -66,16 +86,22 @@ const elements = {
   wlValve: document.getElementById('wl-valve'),
   wlValveOverride: document.getElementById('wl-valve-override'),
   wlValveOverrideNote: document.getElementById('wl-valve-override-note'),
+  fTurbCard: document.getElementById('f-turb-card'),
   fTurbValue: document.getElementById('f-turb-value'),
   fTurbTrend: document.getElementById('f-turb-trend'),
+  fTurbFault: document.getElementById('f-turb-fault'),
+  fPhCard: document.getElementById('f-ph-card'),
   fPhValue: document.getElementById('f-ph-value'),
   fPhTrend: document.getElementById('f-ph-trend'),
+  fPhFault: document.getElementById('f-ph-fault'),
   fTdsValue: document.getElementById('f-tds-value'),
   fTdsTrend: document.getElementById('f-tds-trend'),
   fQualityCard: document.getElementById('f-quality-card'),
   fQualityPredicted: document.getElementById('f-quality-predicted'),
+  fWlCard: document.getElementById('f-wl-card'),
   fWlValue: document.getElementById('f-wl-value'),
   fWlTrend: document.getElementById('f-wl-trend'),
+  fWlFault: document.getElementById('f-wl-fault'),
   tabButtons: document.querySelectorAll('.sidebar__nav-item[data-tab]'),
   views: document.querySelectorAll('.view'),
 };
@@ -85,6 +111,7 @@ function init() {
   bindEvents();
   initCharts();
   renderAll();
+  renderAlertLog();
   connectFirebase();
   startOfflineWatchdog();
 }
@@ -106,13 +133,26 @@ function bindEvents() {
   });
   elements.timeRange?.addEventListener('change', renderHistoryChart);
   elements.wlValveOverride?.addEventListener('click', toggleValveOverride);
+  elements.alarmToggleBtn?.addEventListener('click', toggleAlarmSound);
+  elements.clearAlertsBtn?.addEventListener('click', () => {
+    state.alertLog = [];
+    renderAlertLog();
+  });
 }
 
 /* ── Manual valve override ── */
 
+function isValveAutoLocked() {
+  if (state.valveOverride.active) return false;
+  const s = state.devices.water.history;
+  if (!s.length || state.offline) return false;
+  const latest = s[s.length - 1];
+  return latest.waterLevel >= AUTO_VALVE_THRESHOLD || latest.valveOpen === true;
+}
+
 function toggleValveOverride() {
   const o = state.valveOverride;
-  if (!db || !o.known || o.pending) return;
+  if (!db || !o.known || o.pending || isValveAutoLocked()) return;
   const next = !o.active;
   o.pending = true;
   o.error = null;
@@ -133,16 +173,25 @@ function renderValveOverride() {
   const btn = elements.wlValveOverride;
   if (!btn) return;
   const o = state.valveOverride;
-  btn.disabled = !o.known || o.pending;
-  btn.classList.toggle('valve-override--open', o.active);
-  btn.classList.toggle('valve-override--closed', !o.active);
+  const autoLocked = isValveAutoLocked();
+
+  btn.disabled = !o.known || o.pending || autoLocked;
+  btn.classList.toggle('valve-override--open', !autoLocked && o.active);
+  btn.classList.toggle('valve-override--closed', !autoLocked && !o.active);
+  btn.classList.toggle('valve-override--locked', autoLocked);
   btn.setAttribute('aria-pressed', String(o.active));
-  btn.textContent = o.active ? 'Close valve (override on)' : 'Open valve (override)';
+
+  if (autoLocked) {
+    btn.textContent = 'Auto-valve active (\u2265 70%)';
+  } else {
+    btn.textContent = o.active ? 'Close valve (override on)' : 'Open valve (override)';
+  }
 
   let note;
   if (o.error) note = o.error;
   else if (!o.known) note = 'Connecting\u2026';
   else if (o.pending) note = 'Sending command\u2026';
+  else if (autoLocked) note = 'Auto-discharge active (\u2265 70%). Manual override available below 70%.';
   else if (o.active) note = 'Valve held open regardless of water level. Click again to close.';
   else note = 'Automatic mode (opens at 70% for 20 s).';
   setText(elements.wlValveOverrideNote, note);
@@ -186,6 +235,7 @@ function connectFirebase() {
       ingestWaterSample(data);
       console.log('[Firebase] Water sample ingested, history length:', state.devices.water.history.length);
       state.devices.water.received = true;
+      state.devices.water.lastUpdate = Date.now();
       markUpdated();
     },
     onError
@@ -208,6 +258,7 @@ function connectFirebase() {
       if (!data) return;
       ingestQualitySample(data);
       state.devices.quality.received = true;
+      state.devices.quality.lastUpdate = Date.now();
       markUpdated();
     },
     onError
@@ -263,6 +314,7 @@ function updateOfflineState() {
   } else if (state.offline !== wasOffline) {
     renderAll();
   }
+  evaluateSensorFaults();
   refreshFirebaseStatus();
 }
 
@@ -274,8 +326,14 @@ function pushSample(list, sample) {
 }
 
 function ingestQualitySample(raw) {
+  const now = Date.now();
+  const phVal = normalizeNumber(raw.ph);
+  const turbVal = normalizeNumber(raw.turbidity);
+  updateFlatline('ph', phVal, now);
+  updateFlatline('turb', turbVal, now);
+
   pushSample(state.devices.quality.history, {
-    timestamp: Date.now(),
+    timestamp: now,
     turbidity: Number(raw.turbidity ?? 0),
     turbidityRaw: normalizeInt(raw.turbidityRaw ?? raw.turbidity_raw ?? raw.raw),
     clearRaw: normalizeInt(raw.clearRaw ?? raw.clear_raw),
@@ -285,6 +343,9 @@ function ingestQualitySample(raw) {
     waterLevelCm: normalizeNumber(raw.waterLevelCm ?? raw.water_level_cm),
     efficiency: normalizeNumber(raw.efficiency),
     prediction: normalizeInt(raw.prediction),
+    phFaultFlag: raw.phFault === true,
+    turbFaultFlag: raw.turbFault === true,
+    ultrasonicFaultFlag: raw.ultrasonicFault === true,
   });
 }
 
@@ -313,6 +374,7 @@ function ingestWaterSample(raw) {
     predictionReady: normalizeBool(raw.predictionReady),
     predictedWaterLevel10s: normalizeNumber(raw.predictedWaterLevel10s ?? raw.predicted_water_level_10s),
     valveOpen: raw.valveOpen === undefined ? null : normalizeBool(raw.valveOpen),
+    ultrasonicFaultFlag: raw.ultrasonicFault === true,
   });
 }
 
@@ -325,12 +387,14 @@ function setText(el, text) {
 function renderAll() {
   if (state.offline) {
     clearAllValues();
+    evaluateSensorFaults();
     return;
   }
   renderQuality();
   renderWater();
   renderHistoryChart();
   renderRecent();
+  evaluateSensorFaults();
 }
 
 function clearAllValues() {
@@ -374,6 +438,7 @@ function clearAllValues() {
     if (elements.fWlTrend) setText(elements.fWlTrend, '--');
 
     if (elements.recentList) elements.recentList.textContent = '';
+    renderValveOverride();
 
     if (state.charts.history) {
       state.charts.history.data.labels = [];
@@ -471,6 +536,234 @@ function renderWater() {
     setText(elements.wlPredicted, '-- cm');
     setPill(elements.wlPredictionState, 'Warming up (filling history)', 'unknown');
   }
+
+  renderValveOverride();
+}
+
+/* ── Automated Sensor Fault Detection & Alerts ── */
+
+function updateFlatline(key, val, now) {
+  const f = state.flatline[key];
+  if (!f) return;
+  if (val == null || f.val !== val) {
+    f.val = val;
+    f.since = now;
+  }
+}
+
+function isFlatlined(key, now, ignoreZero = false) {
+  const f = state.flatline[key];
+  if (!f || f.val == null || !f.since) return false;
+  if (ignoreZero && f.val <= 0.5) return false;
+  return now - f.since >= FLATLINE_THRESHOLD_MS;
+}
+
+function setCardFault(cardEl, pillEl, faultMsg) {
+  const faulted = Boolean(faultMsg);
+  if (cardEl) cardEl.classList.toggle('card--fault', faulted);
+  if (pillEl) {
+    pillEl.hidden = !faulted;
+    if (faulted) pillEl.textContent = 'Sensor Fault \u2014 Check Probe';
+  }
+}
+
+function evaluateSensorFaults() {
+  const now = Date.now();
+  const nextFaults = {};
+
+  const wHist = state.devices.water.history;
+  const wLatest = wHist.length ? wHist[wHist.length - 1] : null;
+  let upperFault = null;
+  if (state.devices.water.received) {
+    if (state.devices.water.lastUpdate && now - state.devices.water.lastUpdate > OFFLINE_THRESHOLD_MS) {
+      upperFault = 'Upper Tank board offline (>30s no data)';
+    } else if (wLatest) {
+      const noEcho = wLatest.ultrasonicFaultFlag || wLatest.distanceCm == null;
+      const timeoutDuringFlow =
+        wLatest.tankHeightCm != null &&
+        wLatest.distanceCm >= wLatest.tankHeightCm &&
+        (wLatest.waterFlowLmin ?? 0) > 0.05;
+      if (noEcho || timeoutDuringFlow) {
+        upperFault = 'Upper Tank Ultrasonic Fault \u2014 Check Probe';
+      }
+    }
+  }
+  if (upperFault) nextFaults.upperUltrasonic = upperFault;
+  setCardFault(elements.wlLevelCard, elements.wlFault, upperFault);
+
+  const qHist = state.devices.quality.history;
+  const qLatest = qHist.length ? qHist[qHist.length - 1] : null;
+  let phFault = null;
+  let turbFault = null;
+  let lowerWlFault = null;
+
+  if (state.devices.quality.received) {
+    if (state.devices.quality.lastUpdate && now - state.devices.quality.lastUpdate > OFFLINE_THRESHOLD_MS) {
+      nextFaults.lowerOffline = 'Lower Tank board offline (>30s no data)';
+    } else if (qLatest) {
+      if (
+        qLatest.phFaultFlag ||
+        !Number.isFinite(qLatest.ph) ||
+        qLatest.ph <= 0.1 ||
+        qLatest.ph >= 13.9 ||
+        isFlatlined('ph', now, false)
+      ) {
+        phFault = 'pH Sensor Fault \u2014 Check Probe / BNC';
+        nextFaults.lowerPh = phFault;
+      }
+
+      if (
+        qLatest.turbFaultFlag ||
+        !Number.isFinite(qLatest.turbidity) ||
+        isFlatlined('turb', now, true)
+      ) {
+        turbFault = 'Turbidity Sensor Fault \u2014 Check Probe';
+        nextFaults.lowerTurb = turbFault;
+      }
+
+      if (qLatest.ultrasonicFaultFlag || !Number.isFinite(qLatest.waterLevelCm)) {
+        lowerWlFault = 'Lower Tank Ultrasonic Fault \u2014 Check Probe';
+        nextFaults.lowerUltrasonic = lowerWlFault;
+      }
+    }
+  }
+
+  setCardFault(elements.fPhCard, elements.fPhFault, phFault);
+  setCardFault(elements.fTurbCard, elements.fTurbFault, turbFault);
+  setCardFault(elements.fWlCard, elements.fWlFault, lowerWlFault);
+
+  reconcileFaults(nextFaults);
+}
+
+function reconcileFaults(nextFaults) {
+  let triggeredNew = false;
+
+  for (const [key, msg] of Object.entries(nextFaults)) {
+    if (!state.activeFaults[key]) {
+      pushAlert('FAULT', msg);
+      triggeredNew = true;
+    }
+  }
+
+  for (const [key, prevMsg] of Object.entries(state.activeFaults)) {
+    if (!nextFaults[key]) {
+      pushAlert('RECOVERED', `${prevMsg} \u2014 cleared`);
+    }
+  }
+
+  state.activeFaults = nextFaults;
+  renderAlertBanner();
+  if (triggeredNew) playFaultBeep();
+}
+
+function pushAlert(kind, message) {
+  state.alertLog.unshift({
+    timestamp: Date.now(),
+    kind,
+    message,
+  });
+  if (state.alertLog.length > MAX_ALERTS) state.alertLog.length = MAX_ALERTS;
+  renderAlertLog();
+}
+
+function renderAlertBanner() {
+  const banner = elements.alertBanner;
+  if (!banner) return;
+  const msgs = Object.values(state.activeFaults);
+  banner.hidden = msgs.length === 0;
+  if (msgs.length > 0) {
+    setText(elements.alertBannerText, msgs.join('  \u2022  '));
+  }
+}
+
+function renderAlertLog() {
+  const list = elements.alertLogList;
+  if (!list) return;
+  list.textContent = '';
+
+  if (!state.alertLog.length) {
+    const li = document.createElement('li');
+    li.className = 'reading-list__item';
+    li.textContent = 'No sensor faults detected.';
+    list.appendChild(li);
+    return;
+  }
+
+  state.alertLog.forEach((entry) => {
+    const li = document.createElement('li');
+    li.className = 'reading-list__item';
+
+    const left = document.createElement('div');
+    left.className = 'reading-list__left';
+
+    const msg = document.createElement('span');
+    msg.className = 'reading-list__values';
+    msg.textContent = entry.message;
+
+    const ts = document.createElement('span');
+    ts.className = 'reading-list__timestamp';
+    ts.textContent = formatTime(entry.timestamp);
+
+    left.appendChild(msg);
+    left.appendChild(ts);
+
+    const badge = document.createElement('span');
+    badge.className =
+      entry.kind === 'FAULT'
+        ? 'reading-list__badge reading-list__badge--fault'
+        : 'reading-list__badge reading-list__badge--recovered';
+    badge.textContent = entry.kind;
+
+    li.appendChild(left);
+    li.appendChild(badge);
+    list.appendChild(li);
+  });
+}
+
+function toggleAlarmSound() {
+  state.alarmEnabled = !state.alarmEnabled;
+  const btn = elements.alarmToggleBtn;
+  if (btn) {
+    btn.classList.toggle('alarm-toggle--on', state.alarmEnabled);
+    btn.setAttribute('aria-pressed', String(state.alarmEnabled));
+    btn.textContent = state.alarmEnabled ? 'Alarm Sound: On' : 'Alarm Sound: Off';
+  }
+  if (state.alarmEnabled) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx && !state.audioCtx) state.audioCtx = new Ctx();
+    if (state.audioCtx?.state === 'suspended') state.audioCtx.resume();
+    if (Object.keys(state.activeFaults).length > 0) playFaultBeep(true);
+  }
+}
+
+function playFaultBeep(force = false) {
+  if (!state.alarmEnabled) return;
+  const now = Date.now();
+  if (!force && now - state.lastAlarmMs < ALARM_COOLDOWN_MS) return;
+  state.lastAlarmMs = now;
+
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!state.audioCtx) state.audioCtx = new Ctx();
+  const ctx = state.audioCtx;
+  if (ctx.state === 'suspended') ctx.resume();
+
+  const playTone = (freq, startOffset, duration) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+    gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + startOffset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + startOffset);
+    osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+  };
+
+  playTone(880, 0, 0.16);
+  playTone(660, 0.2, 0.22);
 }
 
 function initCharts() {
